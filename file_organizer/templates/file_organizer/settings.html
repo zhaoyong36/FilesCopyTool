@@ -1,0 +1,53 @@
+{% extends 'file_organizer/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>基本设置</h2>
+    <form method="post" action="{% url 'settings' %}">
+        {% csrf_token %}
+        <p>
+            <label>目标根目录:</label><br>
+            <input type="text" name="target_path" value="{{ config.target_path }}" style="width: 100%;">
+        </p>
+        <p>
+            <label>循环间隔(秒):</label><br>
+            <input type="number" name="interval_seconds" value="{{ config.interval_seconds }}">
+        </p>
+        <button type="submit" class="btn">保存配置</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>监控路径列表</h2>
+    <form method="post" action="{% url 'add_path' %}" style="margin-bottom: 20px;">
+        {% csrf_token %}
+        <input type="text" name="path" placeholder="输入要监控的文件夹路径" required>
+        <button type="submit" class="btn">添加路径</button>
+    </form>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>路径</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in paths %}
+            <tr>
+                <td>{{ p.path }}</td>
+                <td>{% if p.is_active %}启用{% else %}停用{% endif %}</td>
+                <td>
+                    <a href="{% url 'delete_path' p.id %}" style="color: red;">删除</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">暂无监控路径</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

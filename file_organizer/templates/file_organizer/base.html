@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8">
+    <title>文件归纳雅舍</title>
+    <style>
+        body {
+            background-color: #f4f4f0;
+            font-family: "KaiTi", "STKaiti", "Baskerville", serif;
+            color: #4a4a4a;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #8b3a3a;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid #2f4f4f;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 { margin: 0; font-weight: normal; letter-spacing: 5px; }
+        nav {
+            background-color: #2f4f4f;
+            padding: 10px;
+            text-align: center;
+        }
+        nav a {
+            color: #d2b48c;
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 1.2em;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #fff; }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #fff;
+            border: 1px solid #d2b48c;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+            border-radius: 4px;
+        }
+        .btn {
+            background-color: #8b3a3a;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1em;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover { background-color: #a54646; }
+        .btn-stop { background-color: #555; }
+        .card {
+            border: 1px solid #eee;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #d2b48c;
+        }
+        input[type="text"], input[type="number"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            width: 300px;
+            font-family: inherit;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; }
+        th { color: #8b3a3a; }
+        .status-box {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fdfbf7;
+            border: 1px dashed #d2b48c;
+        }
+        .progress-bar {
+            width: 100%;
+            background-color: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #8b3a3a;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .log-list {
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>文件归纳工具</h1>
+    </header>
+    <nav>
+        <a href="{% url 'index' %}">首页</a>
+        <a href="{% url 'settings' %}">设置</a>
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script>
+    // Global CSRF helper if needed
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

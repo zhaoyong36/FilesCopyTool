@@ -1,0 +1,103 @@
+{% extends 'file_organizer/base.html' %}
+
+{% block content %}
+<div class="status-box">
+    <h2>当前状态: <span id="status-text">{{ config.current_status }}</span></h2>
+    <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+    </div>
+    <p>上次运行: <span id="last-run">{{ config.last_run_at|default:"从未运行" }}</span></p>
+    
+    <div style="margin-top: 20px;">
+        <button id="btn-toggle" class="btn" onclick="toggleRunning()">
+            {% if config.is_running %}停止运行{% else %}开始运行{% endif %}
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <h3>最近归纳日志</h3>
+    <div id="log-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>时间</th>
+                    <th>文件</th>
+                    <th>状态</th>
+                    <th>信息</th>
+                </tr>
+            </thead>
+            <tbody id="log-body">
+                <!-- Logs here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let isRunning = {{ config.is_running|yesno:"true,false" }};
+    
+    function updateStatus() {
+        fetch("{% url 'api_status' %}")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('status-text').innerText = data.status_text;
+            document.getElementById('last-run').innerText = data.last_run;
+            
+            // Progress
+            if (data.total_files > 0) {
+                let pct = (data.files_processed / data.total_files) * 100;
+                document.getElementById('progress-fill').style.width = pct + '%';
+            } else {
+                document.getElementById('progress-fill').style.width = '0%';
+            }
+            
+            // Button state
+            const btn = document.getElementById('btn-toggle');
+            isRunning = data.is_running;
+            if (isRunning) {
+                btn.innerText = "停止运行";
+                btn.classList.add('btn-stop');
+            } else {
+                btn.innerText = "开始运行";
+                btn.classList.remove('btn-stop');
+            }
+            
+            // Logs
+            const tbody = document.getElementById('log-body');
+            tbody.innerHTML = '';
+            data.logs.forEach(log => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${log.time}</td>
+                    <td>${log.filename}</td>
+                    <td>${log.status}</td>
+                    <td>${log.message}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+    }
+    
+    function toggleRunning() {
+        const action = isRunning ? 'stop' : 'start';
+        fetch("{% url 'api_toggle' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({action: action})
+        })
+        .then(response => response.json())
+        .then(data => {
+            updateStatus();
+        });
+    }
+    
+    // Poll every 2 seconds
+    setInterval(updateStatus, 2000);
+    updateStatus(); // Initial call
+</script>
+{% endblock %}
